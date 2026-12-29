@@ -7,19 +7,19 @@
 }:
 rustPlatform.buildRustPackage rec {
   pname = "canopy";
-  version = "0.1.0-f9681c7f";
+  version = "0.1.0-a02b168d";
 
   src = fetchFromGitHub {
     owner = "RogerNavelsaker";
     repo = "canopy";
-    rev = "f9681c7f271716b6c3f2e923d4c344157587456b";
-    hash = "sha256-MWNuKjiezTCIg37d6814YFtEu16sY3Ht3iPAMI3vN0Y=";
+    rev = "a02b168d3d77ae7e2abaa981aa03ba2776f0b601";
+    hash = "sha256-K2CsjWwAiYz6zYqdkV0E5tJLlszaT7SQpRzuP2TYLjE=";
   };
 
   cargoLock = {
     lockFile = ./../Cargo.lock;
     outputHashes = {
-      "rhizome-0.1.0" = "sha256-kzYau2Y21LX2NAgb5oBKaPcPdyec9Zj6Htb6OpUW050=";
+      "rhizome-0.1.0" = "sha256-wQHFdILVUoFQxdPEGmbENCddlq0CMZJ1tJAcMNv+zpQ=";
     };
   };
 
