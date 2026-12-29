@@ -1,87 +1,46 @@
-{ bash, bun2nix, installShellFiles, lib, symlinkJoin }:
+{ lib
+, rustPlatform
+, fetchFromGitHub
+, installShellFiles
+, pkg-config
+, zstd
+}:
+rustPlatform.buildRustPackage rec {
+  pname = "canopy";
+  version = "0.1.0";
 
-let
-  manifest = builtins.fromJSON (builtins.readFile ./package-manifest.json);
-  packageVersion =
-    manifest.package.version
-    + lib.optionalString (manifest.package ? packageRevision) "-r${toString manifest.package.packageRevision}";
-  licenseMap = {
-    "MIT" = lib.licenses.mit;
-    "Apache-2.0" = lib.licenses.asl20;
-    "SEE LICENSE IN README.md" = lib.licenses.unfree;
+  src = fetchFromGitHub {
+    owner = "RogerNavelsaker";
+    repo = "canopy";
+    rev = "0913cb150068d5f5de2a8cc3fc593031c5b530a9";
+    hash = "sha256-EkKUGXbQ5vD86uap8GqXvLW4fLIikttdoW1/p8CQI60=";
   };
-  resolvedLicense =
-    if builtins.hasAttr manifest.meta.licenseSpdx licenseMap
-    then licenseMap.${manifest.meta.licenseSpdx}
-    else lib.licenses.unfree;
-  aliasOutputs = manifest.binary.aliases or [ ];
-  aliasOutputLinks = lib.concatMapStrings (
-    alias:
-    ''
-      mkdir -p "${"$" + alias}/bin"
-      cat > "${"$" + alias}/bin/${alias}" <<EOF
-#!${lib.getExe bash}
-exec "$out/bin/${manifest.binary.name}" "\$@"
-EOF
-      chmod +x "${"$" + alias}/bin/${alias}"
-    ''
-  ) aliasOutputs;
-  src = lib.fileset.toSource {
-    root = ../.;
-    fileset = lib.fileset.unions [
-      ../package.json
-      ../bun.lock
-    ];
-  };
-  bunDeps = bun2nix.fetchBunDeps {
-    bunNix = ../bun.nix;
-  };
-  basePackage = bun2nix.mkDerivation {
-    pname = manifest.binary.name;
-    version = packageVersion;
-    inherit src bunDeps;
-    module = "node_modules/${manifest.package.npmName}/${manifest.binary.entrypoint}";
-    bunCompileToBytecode = false;
-    nativeBuildInputs = [ installShellFiles ];
-    postInstall = ''
-      mkdir -p "$out/libexec"
-      mv "$out/bin/${manifest.binary.name}" "$out/libexec/${manifest.binary.name}"
-      mkdir -p "$out/share/${manifest.binary.name}/skill"
-      cp ${../skill/SKILL.md} "$out/share/${manifest.binary.name}/skill/SKILL.md"
-      cat > "$out/bin/${manifest.binary.name}" <<EOF
-#!${lib.getExe bash}
-if [ "\$1" = "skill" ]; then
-  cat "$out/share/${manifest.binary.name}/skill/SKILL.md"
-  exit 0
-fi
-exec "$out/libexec/${manifest.binary.name}" "\$@"
-EOF
-      chmod +x "$out/bin/${manifest.binary.name}"
-      "$out/bin/${manifest.binary.name}" completions bash > "$TMPDIR/${manifest.binary.name}.bash"
-      "$out/bin/${manifest.binary.name}" completions fish > "$TMPDIR/${manifest.binary.name}.fish"
-      "$out/bin/${manifest.binary.name}" completions zsh > "$TMPDIR/_${manifest.binary.name}"
-      installShellCompletion --cmd ${manifest.binary.name} \
-        --bash "$TMPDIR/${manifest.binary.name}.bash" \
-        --fish "$TMPDIR/${manifest.binary.name}.fish" \
-        --zsh "$TMPDIR/_${manifest.binary.name}"
-    '';
-    meta = with lib; {
-      description = manifest.meta.description;
-      homepage = manifest.meta.homepage;
-      license = resolvedLicense;
-      mainProgram = manifest.binary.name;
-      platforms = platforms.linux ++ platforms.darwin;
+
+  cargoLock = {
+    lockFile = ./../Cargo.lock;
+    outputHashes = {
+      "rhizome-0.1.0" = "sha256-TAZOYiKIJmPa4S8nO8x4j07mfdKf6iFv9LU38xl6mwo=";
     };
   };
-in
-symlinkJoin {
-  pname = manifest.binary.name;
-  version = packageVersion;
-  name = "${manifest.binary.name}-${packageVersion}";
-  outputs = [ "out" ] ++ aliasOutputs;
-  paths = [ basePackage ];
-  postBuild = ''
-    ${aliasOutputLinks}
+
+  nativeBuildInputs = [ installShellFiles pkg-config ];
+  buildInputs = [ zstd ];
+
+  postInstall = ''
+    "$out/bin/canopy" completions bash > canopy.bash
+    "$out/bin/canopy" completions zsh > _canopy
+    "$out/bin/canopy" completions fish > canopy.fish
+    installShellCompletion --cmd canopy \
+      --bash canopy.bash \
+      --zsh _canopy \
+      --fish canopy.fish
   '';
-  meta = basePackage.meta;
+
+  meta = {
+    description = "Git-native prompt composition CLI";
+    homepage = "https://github.com/RogerNavelsaker/canopy";
+    license = lib.licenses.mit;
+    mainProgram = "canopy";
+    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+  };
 }

@@ -1,0 +1,19 @@
+[package]
+name = "canopy"
+version = "0.1.0"
+edition = "2024"
+description = "Git-native prompt composition CLI with a Turso index"
+
+[[bin]]
+name = "canopy"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4", features = ["derive"] }
+rhizome = { git = "https://github.com/RogerNavelsaker/rhizome.git", rev = "898e567b20882ad1783d7c6dbd80e652a0781d13" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros"] }
+turso = "=0.9.0-pre.10"
