@@ -4,6 +4,7 @@
 , installShellFiles
 , pkg-config
 , zstd
+, git
 }:
 rustPlatform.buildRustPackage rec {
   pname = "canopy";
@@ -24,6 +25,7 @@ rustPlatform.buildRustPackage rec {
   };
 
   nativeBuildInputs = [ installShellFiles pkg-config ];
+  nativeCheckInputs = [ git ];
   buildInputs = [ zstd ];
 
   postInstall = ''
