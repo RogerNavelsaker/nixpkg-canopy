@@ -7,13 +7,13 @@
 }:
 rustPlatform.buildRustPackage rec {
   pname = "canopy";
-  version = "0.1.0-fbcb709";
+  version = "0.1.0-782105e";
 
   src = fetchFromGitHub {
     owner = "RogerNavelsaker";
     repo = "canopy";
-    rev = "fbcb7099ddbb644c6f23cff4807a4b5b9d73931a";
-    hash = "sha256-2k+ahEH5kTG5wLsFHapXKIyoQeQbYAx4wa1rtacMykg=";
+    rev = "782105e6ad9aa9748f5029dc3a8517582f6a2f8e";
+    hash = "sha256-FU1pwK3xcKYpd9epfHDq0Oc7EsNa6g++5E9bwvZ5Lxo=";
   };
 
   cargoLock = {
