@@ -1,1 +1,9 @@
+# Seeds CLI lock files and transient write artifacts.
+lock
 *.lock
+*.tmp.*
+*.lock.stale.*
+*.bak
+
+# Disposable SQLite index and its WAL/SHM/source sidecars.
+index.db*
